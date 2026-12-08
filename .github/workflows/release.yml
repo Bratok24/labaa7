@@ -1,0 +1,60 @@
+name: Build Release
+
+on:
+  push:
+    branches: [ "main", "master" ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    # 1. Устанавливаю Boost на Linux
+    - name: Install Boost (Linux)
+      if: runner.os == 'Linux'
+      run: sudo apt-get update && sudo apt-get install -y libboost-all-dev
+
+    # 2. Устанавливаю Boost на Windows
+    - name: Install Boost (Windows)
+      if: runner.os == 'Windows'
+      run: choco install boost-msvc-14.3 -y --no-progress
+
+    # 3. Настраиваю CMake
+    - name: Configure CMake
+      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=Release
+
+    # 4. Собираю проект
+    - name: Build
+      run: cmake --build ${{github.workspace}}/build --config Release
+
+    # 5. Переименовываю бинарники, чтобы они не путались в релизе
+    - name: Rename Linux binary
+      if: runner.os == 'Linux'
+      run: mv build/bayan build/bayan-linux
+
+    - name: Rename Windows binary
+      if: runner.os == 'Windows'
+      run: mv build/Release/bayan.exe build/bayan-windows.exe
+
+    # 6. Создаем релиз
+    - name: Create GitHub Release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: v7.0.${{ github.run_number }}
+        name: Release v7.0.${{ github.run_number }}
+        draft: false
+        prerelease: false
+        files: |
+          build/bayan-linux
+          build/bayan-windows.exe

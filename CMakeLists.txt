@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 
 # Ищем Boost (обязательно указываем, что он установлен в MSYS2)
 set(BOOST_ROOT "C:/msys64/ucrt64")
-find_package(Boost CONFIG REQUIRED COMPONENTS program_options filesystem)
+find_package(Boost REQUIRED COMPONENTS program_options filesystem)
 
 add_executable(bayan src/main.cpp)
 
