@@ -28,7 +28,7 @@ jobs:
     # 2. Устанавливаю Boost на Windows
     - name: Install Boost (Windows)
       if: runner.os == 'Windows'
-      run: choco install boost-msvc-14.3 -y --no-progress
+      run: vcpkg install boost-program-options:x64-windows boost-filesystem:x64-windows
 
     # 3. Настраиваю CMake
     - name: Configure CMake
