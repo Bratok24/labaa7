@@ -20,25 +20,31 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    # 1. Устанавливаю Boost на Linux
+    # 1. Устанавливаем Boost на Linux
     - name: Install Boost (Linux)
       if: runner.os == 'Linux'
       run: sudo apt-get update && sudo apt-get install -y libboost-all-dev
 
-    # 2. Устанавливаю Boost на Windows
+    # 2. Устанавливаем Boost на Windows через встроенный vcpkg
     - name: Install Boost (Windows)
       if: runner.os == 'Windows'
       run: vcpkg install boost-program-options:x64-windows boost-filesystem:x64-windows
 
-    # 3. Настраиваю CMake
-    - name: Configure CMake
+    # 3. Настраиваем CMake для Linux
+    - name: Configure CMake (Linux)
+      if: runner.os == 'Linux'
       run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=Release
 
-    # 4. Собираю проект
+    # 4. Настраиваем CMake для Windows (указываем путь к vcpkg)
+    - name: Configure CMake (Windows)
+      if: runner.os == 'Windows'
+      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake
+
+    # 5. Собираем проект
     - name: Build
       run: cmake --build ${{github.workspace}}/build --config Release
 
-    # 5. Переименовываю бинарники, чтобы они не путались в релизе
+    # 6. Переименовываем бинарники
     - name: Rename Linux binary
       if: runner.os == 'Linux'
       run: mv build/bayan build/bayan-linux
@@ -47,7 +53,7 @@ jobs:
       if: runner.os == 'Windows'
       run: mv build/Release/bayan.exe build/bayan-windows.exe
 
-    # 6. Создаем релиз
+    # 7. Создаем релиз
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v2
       with:
