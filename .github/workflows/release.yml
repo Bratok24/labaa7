@@ -28,7 +28,7 @@ jobs:
     # 2. Устанавливаем Boost на Windows через встроенный vcpkg
     - name: Install Boost (Windows)
       if: runner.os == 'Windows'
-      run: vcpkg install boost-program-options:x64-windows boost-filesystem:x64-windows
+      run: vcpkg install boost-program-options:x64-windows boost-filesystem:x64-windows boost-crc:x64-windows
 
     # 3. Настраиваем CMake для Linux
     - name: Configure CMake (Linux)
