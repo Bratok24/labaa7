@@ -20,25 +20,25 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    # 1. Устанавливаем Boost на Linux
+    # 1. Устанавливаем Boost на Linux (там это не проблема)
     - name: Install Boost (Linux)
       if: runner.os == 'Linux'
       run: sudo apt-get update && sudo apt-get install -y libboost-all-dev
 
-    # 2. Устанавливаем Boost на Windows через встроенный vcpkg
+    # 2. Устанавливаем СТАТИЧЕСКИЙ Boost на Windows (x64-windows-static)
     - name: Install Boost (Windows)
       if: runner.os == 'Windows'
-      run: vcpkg install boost-program-options:x64-windows boost-filesystem:x64-windows boost-crc:x64-windows
+      run: vcpkg install boost-program-options:x64-windows-static boost-filesystem:x64-windows-static boost-crc:x64-windows-static
 
     # 3. Настраиваем CMake для Linux
     - name: Configure CMake (Linux)
       if: runner.os == 'Linux'
       run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=Release
 
-    # 4. Настраиваем CMake для Windows (указываем путь к vcpkg)
+    # 4. Настраиваем CMake для Windows (указываем статический триплет vcpkg)
     - name: Configure CMake (Windows)
       if: runner.os == 'Windows'
-      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake
+      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows-static -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
 
     # 5. Собираем проект
     - name: Build
