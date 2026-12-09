@@ -49,11 +49,18 @@ jobs:
       if: runner.os == 'Linux'
       run: mv build/bayan build/bayan-linux
 
-    - name: Rename Windows binary
-      if: runner.os == 'Windows'
-      run: mv build/Release/bayan.exe build/bayan-windows.exe
+          # Переименовываем бинарники, если они найдены
+    - name: Rename Linux binary
+      if: runner.os == 'Linux'
+      run: mv build/bayan build/bayan-linux || true
 
-    # 7. Создаем релиз
+    - name: Find and Rename Windows binary
+      if: runner.os == 'Windows'
+      run: |
+        Get-ChildItem -Path build -Filter bayan.exe -Recurse | Rename-Item -NewName "bayan-windows.exe"
+        Get-ChildItem -Path build -Filter bayan-windows.exe -Recurse | Move-Item -Destination build/bayan-windows.exe -Force
+
+    # Создаем релиз
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v2
       with:
@@ -63,4 +70,4 @@ jobs:
         prerelease: false
         files: |
           build/bayan-linux
-          build/bayan-windows.exegit add .
+          build/bayan-windows.exe
