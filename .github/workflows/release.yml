@@ -38,7 +38,7 @@ jobs:
     # 4. Настраиваем CMake для Windows (указываем статический триплет vcpkg)
     - name: Configure CMake (Windows)
       if: runner.os == 'Windows'
-      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows-static -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows-static
 
     # 5. Собираем проект
     - name: Build
@@ -63,4 +63,4 @@ jobs:
         prerelease: false
         files: |
           build/bayan-linux
-          build/bayan-windows.exe
+          build/bayan-windows.exegit add .
